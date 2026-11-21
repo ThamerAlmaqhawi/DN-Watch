@@ -1,0 +1,12 @@
+{
+  "name": "dn-watch",
+  "version": "0.1.0",
+  "description": "Track class absences against the DN limit for each course",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
