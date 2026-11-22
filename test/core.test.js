@@ -124,3 +124,22 @@ test('breaks skip labs too', () => {
   assert.equal(labs.length, 14);
   assert.equal(labs[0].date, '2026-09-09');
 });
+
+test('labs can start later than lectures', () => {
+  const course = { lectureDays: ['U', 'T'], labDays: ['W'], labStart: '2026-09-13' };
+  const sessions = sessionsFor(term, course);
+  const labs = sessions.filter((s) => s.kind === 'lab');
+  assert.equal(labs.length, 13);
+  assert.equal(labs[0].date, '2026-09-16');
+  assert.equal(sessions.filter((s) => s.kind === 'lecture').length, 30);
+});
+
+test('a lab start on a lab day counts that day', () => {
+  const labs = sessionsFor(term, { labDays: ['W'], labStart: '2026-09-09' });
+  assert.equal(labs[0].date, '2026-09-09');
+});
+
+test('an empty or bad lab start is ignored', () => {
+  assert.equal(sessionsFor(term, { labDays: ['W'], labStart: '' }).length, 15);
+  assert.equal(sessionsFor(term, { labDays: ['W'], labStart: '2026-09-31' }).length, 15);
+});
