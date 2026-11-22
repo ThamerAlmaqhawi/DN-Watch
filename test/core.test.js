@@ -104,3 +104,23 @@ test('a break without an end date covers one day', () => {
   assert.deepEqual(dates.slice(0, 2), ['2026-08-30', '2026-09-03']);
   assert.equal(sessionsFor({ ...term, breaks: [{ from: '2026-09-01', to: '' }] }, course).length, 44);
 });
+
+test('lab days give separate lab sessions', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T'], labDays: ['W'] });
+  const labs = sessions.filter((s) => s.kind === 'lab');
+  assert.equal(labs.length, 15);
+  assert.equal(sessions.length, 45);
+  assert.deepEqual(labs[0], { date: '2026-09-02', kind: 'lab', key: '2026-09-02:lab' });
+});
+
+test('a lecture and a lab on the same day are two sessions', () => {
+  const sessions = sessionsFor({ start: '2026-08-30', end: '2026-08-30' }, { lectureDays: ['U'], labDays: ['U'] });
+  assert.deepEqual(sessions.map((s) => s.key), ['2026-08-30:lecture', '2026-08-30:lab']);
+});
+
+test('breaks skip labs too', () => {
+  const t = { ...term, breaks: [{ from: '2026-09-02' }] };
+  const labs = sessionsFor(t, { labDays: ['W'] });
+  assert.equal(labs.length, 14);
+  assert.equal(labs[0].date, '2026-09-09');
+});

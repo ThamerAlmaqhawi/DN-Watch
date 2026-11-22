@@ -49,13 +49,15 @@ export function sessionsFor(term, course) {
   const end = parseISO(term.end);
   const breaks = breakRanges(term.breaks);
   const lectures = new Set(course.lectureDays ?? []);
+  const labs = new Set(course.labDays ?? []);
   const sessions = [];
 
   for (let d = start; d <= end; d = addDays(d, 1)) {
-    if (!lectures.has(dayCode(d))) continue;
     if (breaks.some((r) => d >= r.from && d <= r.to)) continue;
+    const code = dayCode(d);
     const date = toISO(d);
-    sessions.push({ date, kind: 'lecture', key: `${date}:lecture` });
+    if (lectures.has(code)) sessions.push({ date, kind: 'lecture', key: `${date}:lecture` });
+    if (labs.has(code)) sessions.push({ date, kind: 'lab', key: `${date}:lab` });
   }
   return sessions;
 }
