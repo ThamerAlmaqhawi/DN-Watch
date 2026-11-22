@@ -36,6 +36,20 @@ test('parseRatio reads fractions and percents', () => {
   assert.deepEqual(parseRatio('12.5%'), { num: 1, den: 8 });
 });
 
+test('parseRatio treats a plain number above 1 as a percent', () => {
+  assert.deepEqual(parseRatio('75'), { num: 3, den: 4 });
+  assert.deepEqual(parseRatio('0.75'), { num: 3, den: 4 });
+  assert.deepEqual(parseRatio('.2'), { num: 1, den: 5 });
+  assert.deepEqual(parseRatio('1/5'), { num: 1, den: 5 });
+  assert.deepEqual(parseRatio(' 4 / 6 '), { num: 2, den: 3 });
+});
+
+test('parseRatio rejects bad input', () => {
+  for (const bad of ['abc', '3/2', '', '1/0', '-20%', '150%', '20%%', '2/3/4', null]) {
+    assert.equal(parseRatio(bad), null, String(bad));
+  }
+});
+
 test('formatRatio', () => {
   assert.equal(formatRatio({ num: 2, den: 3 }), '2/3');
   assert.equal(formatRatio({ num: 1, den: 5 }), '20%');
