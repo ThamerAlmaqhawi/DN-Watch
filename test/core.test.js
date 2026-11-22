@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISO, toISO, addDays, parseRatio, formatRatio } from '../src/core.js';
+import { parseISO, toISO, addDays, parseRatio, formatRatio, sessionsFor } from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
   const d = parseISO('2026-08-30');
@@ -54,4 +54,24 @@ test('formatRatio', () => {
   assert.equal(formatRatio({ num: 2, den: 3 }), '2/3');
   assert.equal(formatRatio({ num: 1, den: 5 }), '20%');
   assert.equal(formatRatio({ num: 1, den: 8 }), '1/8');
+});
+
+const term = { start: '2026-08-30', end: '2026-12-10' };
+
+test('sessionsFor lists lecture days in the term', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  assert.equal(sessions.length, 45);
+  assert.deepEqual(sessions[0], { date: '2026-08-30', kind: 'lecture', key: '2026-08-30:lecture' });
+  assert.deepEqual(sessions.slice(1, 3).map((s) => s.date), ['2026-09-01', '2026-09-03']);
+  assert.equal(sessions.at(-1).key, '2026-12-10:lecture');
+});
+
+test('sessionsFor with no lecture days is empty', () => {
+  assert.deepEqual(sessionsFor(term, { lectureDays: [] }), []);
+  assert.deepEqual(sessionsFor(term, {}), []);
+});
+
+test('sessionsFor ignores weekend days', () => {
+  const sessions = sessionsFor({ start: '2026-09-04', end: '2026-09-06' }, { lectureDays: ['U', 'M', 'T', 'W', 'R'] });
+  assert.deepEqual(sessions.map((s) => s.date), ['2026-09-06']);
 });

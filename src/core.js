@@ -1,5 +1,14 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// index matches getUTCDay(), Sunday is 0
+export const DAYS = [
+  { code: 'U', name: 'Sun' },
+  { code: 'M', name: 'Mon' },
+  { code: 'T', name: 'Tue' },
+  { code: 'W', name: 'Wed' },
+  { code: 'R', name: 'Thu' },
+];
+
 export function parseISO(text) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text ?? '').trim());
   if (!m) return null;
@@ -20,6 +29,24 @@ export function toISO(date) {
 
 export function addDays(date, days) {
   return new Date(date.getTime() + days * DAY_MS);
+}
+
+function dayCode(date) {
+  return DAYS[date.getUTCDay()]?.code;
+}
+
+export function sessionsFor(term, course) {
+  const start = parseISO(term.start);
+  const end = parseISO(term.end);
+  const lectures = new Set(course.lectureDays ?? []);
+  const sessions = [];
+
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    if (!lectures.has(dayCode(d))) continue;
+    const date = toISO(d);
+    sessions.push({ date, kind: 'lecture', key: `${date}:lecture` });
+  }
+  return sessions;
 }
 
 function gcd(a, b) {
