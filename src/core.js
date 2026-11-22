@@ -37,7 +37,10 @@ function dayCode(date) {
 
 function breakRanges(breaks) {
   return (breaks ?? [])
-    .map((b) => ({ from: parseISO(b.from), to: parseISO(b.to) }))
+    .map((b) => {
+      const from = parseISO(b.from);
+      return { from, to: b.to ? parseISO(b.to) : from };
+    })
     .filter((r) => r.from && r.to);
 }
 

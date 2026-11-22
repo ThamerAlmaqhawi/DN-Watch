@@ -96,3 +96,11 @@ test('sessionsFor handles several breaks', () => {
   };
   assert.equal(sessionsFor(t, { lectureDays: ['U', 'T', 'R'] }).length, 39);
 });
+
+test('a break without an end date covers one day', () => {
+  const course = { lectureDays: ['U', 'T', 'R'] };
+  const dates = sessionsFor({ ...term, breaks: [{ from: '2026-09-01' }] }, course).map((s) => s.date);
+  assert.equal(dates.length, 44);
+  assert.deepEqual(dates.slice(0, 2), ['2026-08-30', '2026-09-03']);
+  assert.equal(sessionsFor({ ...term, breaks: [{ from: '2026-09-01', to: '' }] }, course).length, 44);
+});
