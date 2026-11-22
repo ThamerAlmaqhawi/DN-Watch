@@ -21,3 +21,35 @@ export function toISO(date) {
 export function addDays(date, days) {
   return new Date(date.getTime() + days * DAY_MS);
 }
+
+function gcd(a, b) {
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+function fraction(num, den) {
+  if (den <= 0 || num > den) return null;
+  const g = gcd(num, den) || 1;
+  return { num: num / g, den: den / g };
+}
+
+// "2/3", "20%", "75" (percent) or "0.75"
+export function parseRatio(text) {
+  const s = String(text ?? '').trim();
+
+  let m = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if (m) return fraction(Number(m[1]), Number(m[2]));
+
+  m = /^(\d*)(?:\.(\d{1,6}))?\s*(%?)$/.exec(s);
+  if (!m || (m[1] === '' && m[2] === undefined)) return null;
+  const decimals = m[2] ?? '';
+  const num = Number(m[1] + decimals);
+  let den = 10 ** decimals.length;
+  if (m[3] === '%' || num > den) den *= 100;
+  return fraction(num, den);
+}
+
+export function formatRatio({ num, den }) {
+  if (100 % den === 0) return `${(num * 100) / den}%`;
+  return `${num}/${den}`;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISO, toISO, addDays } from '../src/core.js';
+import { parseISO, toISO, addDays, parseRatio, formatRatio } from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
   const d = parseISO('2026-08-30');
@@ -28,4 +28,16 @@ test('addDays crosses months and years', () => {
   assert.equal(toISO(addDays(parseISO('2026-08-30'), 7)), '2026-09-06');
   assert.equal(toISO(addDays(parseISO('2026-12-31'), 1)), '2027-01-01');
   assert.equal(toISO(addDays(parseISO('2028-03-01'), -1)), '2028-02-29');
+});
+
+test('parseRatio reads fractions and percents', () => {
+  assert.deepEqual(parseRatio('2/3'), { num: 2, den: 3 });
+  assert.deepEqual(parseRatio('20%'), { num: 1, den: 5 });
+  assert.deepEqual(parseRatio('12.5%'), { num: 1, den: 8 });
+});
+
+test('formatRatio', () => {
+  assert.equal(formatRatio({ num: 2, den: 3 }), '2/3');
+  assert.equal(formatRatio({ num: 1, den: 5 }), '20%');
+  assert.equal(formatRatio({ num: 1, den: 8 }), '1/8');
 });
