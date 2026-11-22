@@ -35,14 +35,22 @@ function dayCode(date) {
   return DAYS[date.getUTCDay()]?.code;
 }
 
+function breakRanges(breaks) {
+  return (breaks ?? [])
+    .map((b) => ({ from: parseISO(b.from), to: parseISO(b.to) }))
+    .filter((r) => r.from && r.to);
+}
+
 export function sessionsFor(term, course) {
   const start = parseISO(term.start);
   const end = parseISO(term.end);
+  const breaks = breakRanges(term.breaks);
   const lectures = new Set(course.lectureDays ?? []);
   const sessions = [];
 
   for (let d = start; d <= end; d = addDays(d, 1)) {
     if (!lectures.has(dayCode(d))) continue;
+    if (breaks.some((r) => d >= r.from && d <= r.to)) continue;
     const date = toISO(d);
     sessions.push({ date, kind: 'lecture', key: `${date}:lecture` });
   }

@@ -75,3 +75,24 @@ test('sessionsFor ignores weekend days', () => {
   const sessions = sessionsFor({ start: '2026-09-04', end: '2026-09-06' }, { lectureDays: ['U', 'M', 'T', 'W', 'R'] });
   assert.deepEqual(sessions.map((s) => s.date), ['2026-09-06']);
 });
+
+test('sessionsFor skips breaks, both ends included', () => {
+  const course = { lectureDays: ['U', 'T', 'R'] };
+  const withBreak = { ...term, breaks: [{ from: '2026-10-04', to: '2026-10-08' }] };
+  assert.equal(sessionsFor(withBreak, course).length, 42);
+
+  const edges = { ...term, breaks: [{ from: '2026-09-01', to: '2026-09-03' }] };
+  const dates = sessionsFor(edges, course).map((s) => s.date);
+  assert.deepEqual(dates.slice(0, 2), ['2026-08-30', '2026-09-06']);
+});
+
+test('sessionsFor handles several breaks', () => {
+  const t = {
+    ...term,
+    breaks: [
+      { from: '2026-10-04', to: '2026-10-08' },
+      { from: '2026-11-22', to: '2026-11-26' },
+    ],
+  };
+  assert.equal(sessionsFor(t, { lectureDays: ['U', 'T', 'R'] }).length, 39);
+});
