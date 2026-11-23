@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISO, toISO, addDays, parseRatio, formatRatio, sessionsFor } from '../src/core.js';
+import { parseISO, toISO, addDays, parseRatio, formatRatio, sessionsFor, summarize } from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
   const d = parseISO('2026-08-30');
@@ -160,4 +160,58 @@ test('sessionsFor returns nothing when the term ends before it starts', () => {
 test('a one-day term works', () => {
   const sessions = sessionsFor({ start: '2026-09-01', end: '2026-09-01' }, { lectureDays: ['T'] });
   assert.deepEqual(sessions.map((s) => s.key), ['2026-09-01:lecture']);
+});
+
+function absent(sessions, n, mark = 'absent') {
+  return Object.fromEntries(sessions.slice(0, n).map((s) => [s.key, mark]));
+}
+
+test('summarize with the default rules', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions);
+  assert.equal(s.total, 45);
+  assert.equal(s.maxUnexcused, 9);
+  assert.equal(s.minAttended, 30);
+  assert.equal(s.maxAbsences, 15);
+  assert.equal(s.unexcused, 0);
+  assert.equal(s.remaining, 9);
+});
+
+test('summarize counts unexcused absences', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  assert.equal(summarize(sessions, absent(sessions, 3)).remaining, 6);
+  assert.equal(summarize(sessions, absent(sessions, 9)).remaining, 0);
+
+  const over = summarize(sessions, absent(sessions, 10));
+  assert.equal(over.unexcused, 10);
+  assert.equal(over.remaining, 0);
+  assert.ok(over.unexcused > over.maxUnexcused);
+});
+
+test('summarize ignores marks for other sessions', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, { '2026-08-31:lecture': 'absent', '2026-08-30:lab': 'absent' });
+  assert.equal(s.unexcused, 0);
+});
+
+test('limits are rounded to whole sessions', () => {
+  // 20% of 12 is 2.4 and 2/3 of 12 is exactly 8
+  const sessions = sessionsFor({ start: '2026-08-30', end: '2026-09-24' }, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions);
+  assert.equal(s.total, 12);
+  assert.equal(s.maxUnexcused, 2);
+  assert.equal(s.minAttended, 8);
+  assert.equal(s.maxAbsences, 4);
+});
+
+test('summarize with no sessions', () => {
+  assert.deepEqual(summarize([]), {
+    total: 0,
+    unexcused: 0,
+    absences: 0,
+    maxUnexcused: 0,
+    minAttended: 0,
+    maxAbsences: 0,
+    remaining: 0,
+  });
 });

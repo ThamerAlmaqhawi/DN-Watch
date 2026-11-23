@@ -96,3 +96,24 @@ export function formatRatio({ num, den }) {
   if (100 % den === 0) return `${(num * 100) / den}%`;
   return `${num}/${den}`;
 }
+
+export const DEFAULT_RULES = { limit: '20%', minAttendance: '2/3' };
+
+export function summarize(sessions, marks = {}) {
+  const limit = parseRatio(DEFAULT_RULES.limit);
+  const minAttendance = parseRatio(DEFAULT_RULES.minAttendance);
+  const total = sessions.length;
+
+  let unexcused = 0;
+  for (const s of sessions) {
+    if (marks[s.key] === 'absent') unexcused++;
+  }
+  const absences = unexcused;
+
+  const maxUnexcused = Math.floor((total * limit.num) / limit.den);
+  const minAttended = Math.ceil((total * minAttendance.num) / minAttendance.den);
+  const maxAbsences = total - minAttended;
+  const remaining = Math.max(0, Math.min(maxUnexcused - unexcused, maxAbsences - absences));
+
+  return { total, unexcused, absences, maxUnexcused, minAttended, maxAbsences, remaining };
+}
