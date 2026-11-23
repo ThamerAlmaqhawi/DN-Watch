@@ -45,8 +45,10 @@ function breakRanges(breaks) {
 }
 
 export function sessionsFor(term, course) {
-  const start = parseISO(term.start);
-  const end = parseISO(term.end);
+  const start = parseISO(term?.start);
+  const end = parseISO(term?.end);
+  if (!start || !end || end < start) return [];
+
   const breaks = breakRanges(term.breaks);
   const lectures = new Set(course.lectureDays ?? []);
   const labs = new Set(course.labDays ?? []);

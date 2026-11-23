@@ -143,3 +143,21 @@ test('an empty or bad lab start is ignored', () => {
   assert.equal(sessionsFor(term, { labDays: ['W'], labStart: '' }).length, 15);
   assert.equal(sessionsFor(term, { labDays: ['W'], labStart: '2026-09-31' }).length, 15);
 });
+
+test('sessionsFor returns nothing for missing or bad term dates', () => {
+  const course = { lectureDays: ['U', 'T', 'R'] };
+  assert.deepEqual(sessionsFor({}, course), []);
+  assert.deepEqual(sessionsFor({ start: '2026-08-30' }, course), []);
+  assert.deepEqual(sessionsFor({ start: '', end: '2026-12-10' }, course), []);
+  assert.deepEqual(sessionsFor({ start: '2026-08-30', end: '2026-02-31' }, course), []);
+  assert.deepEqual(sessionsFor(undefined, course), []);
+});
+
+test('sessionsFor returns nothing when the term ends before it starts', () => {
+  assert.deepEqual(sessionsFor({ start: '2026-12-10', end: '2026-08-30' }, { lectureDays: ['U', 'T', 'R'] }), []);
+});
+
+test('a one-day term works', () => {
+  const sessions = sessionsFor({ start: '2026-09-01', end: '2026-09-01' }, { lectureDays: ['T'] });
+  assert.deepEqual(sessions.map((s) => s.key), ['2026-09-01:lecture']);
+});
