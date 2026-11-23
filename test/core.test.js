@@ -213,5 +213,18 @@ test('summarize with no sessions', () => {
     minAttended: 0,
     maxAbsences: 0,
     remaining: 0,
+    status: 'empty',
   });
+});
+
+test('status follows the remaining absences', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const status = (n) => summarize(sessions, absent(sessions, n)).status;
+  assert.equal(status(0), 'ok');
+  assert.equal(status(6), 'ok');
+  assert.equal(status(7), 'warning');
+  assert.equal(status(8), 'warning');
+  assert.equal(status(9), 'limit');
+  assert.equal(status(10), 'dn');
+  assert.equal(status(20), 'dn');
 });

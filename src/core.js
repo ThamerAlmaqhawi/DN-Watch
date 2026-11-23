@@ -115,5 +115,11 @@ export function summarize(sessions, marks = {}) {
   const maxAbsences = total - minAttended;
   const remaining = Math.max(0, Math.min(maxUnexcused - unexcused, maxAbsences - absences));
 
-  return { total, unexcused, absences, maxUnexcused, minAttended, maxAbsences, remaining };
+  let status = 'ok';
+  if (total === 0) status = 'empty';
+  else if (unexcused > maxUnexcused || absences > maxAbsences) status = 'dn';
+  else if (remaining === 0) status = 'limit';
+  else if (remaining <= 2) status = 'warning';
+
+  return { total, unexcused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
 }
