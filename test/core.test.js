@@ -207,6 +207,8 @@ test('limits are rounded to whole sessions', () => {
 test('summarize with no sessions', () => {
   assert.deepEqual(summarize([]), {
     total: 0,
+    held: 0,
+    upcoming: 0,
     cancelled: 0,
     unexcused: 0,
     excused: 0,
@@ -317,4 +319,38 @@ test('a zero limit allows no unexcused absences', () => {
   assert.equal(s.remaining, 0);
   assert.equal(s.status, 'limit');
   assert.equal(summarize(sessions, absent(sessions, 1), { limit: '0%' }).status, 'dn');
+});
+
+test('today splits sessions into held and upcoming', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, {}, {}, '2026-09-10');
+  assert.equal(s.held, 6);
+  assert.equal(s.upcoming, 39);
+
+  // a session today counts as held
+  assert.equal(summarize(sessions, {}, {}, '2026-09-08').held, 5);
+  assert.equal(summarize(sessions, {}, {}, '2026-09-07').held, 4);
+});
+
+test('held before and after the term', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  assert.equal(summarize(sessions, {}, {}, '2026-08-01').held, 0);
+  assert.equal(summarize(sessions, {}, {}, '2027-01-01').held, 45);
+  assert.equal(summarize(sessions, {}, {}, '2027-01-01').upcoming, 0);
+});
+
+test('held leaves out cancelled sessions', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, absent(sessions, 2, 'cancelled'), {}, '2026-09-10');
+  assert.equal(s.held, 4);
+  assert.equal(s.upcoming, 39);
+});
+
+test('without a valid today nothing is held yet', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  for (const today of [undefined, '', '2026-09-31', 'today']) {
+    const s = summarize(sessions, {}, {}, today);
+    assert.equal(s.held, 0, String(today));
+    assert.equal(s.upcoming, 45, String(today));
+  }
 });

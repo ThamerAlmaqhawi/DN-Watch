@@ -103,11 +103,14 @@ function ratioOr(text, fallback) {
   return parseRatio(text) ?? parseRatio(fallback);
 }
 
-export function summarize(sessions, marks = {}, rules = {}) {
+export function summarize(sessions, marks = {}, rules = {}, today = null) {
   const limit = ratioOr(rules?.limit, DEFAULT_RULES.limit);
   const minAttendance = ratioOr(rules?.minAttendance, DEFAULT_RULES.minAttendance);
+  const day = parseISO(today);
+  const todayISO = day ? toISO(day) : '';
 
   let total = 0;
+  let held = 0;
   let unexcused = 0;
   let excused = 0;
   let cancelled = 0;
@@ -118,6 +121,7 @@ export function summarize(sessions, marks = {}, rules = {}) {
       continue;
     }
     total++;
+    if (todayISO && s.date <= todayISO) held++;
     if (mark === 'absent') unexcused++;
     else if (mark === 'excused') excused++;
   }
@@ -135,5 +139,18 @@ export function summarize(sessions, marks = {}, rules = {}) {
   else if (remaining === 0) status = 'limit';
   else if (remaining <= 2) status = 'warning';
 
-  return { total, cancelled, unexcused, excused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
+  return {
+    total,
+    held,
+    upcoming: total - held,
+    cancelled,
+    unexcused,
+    excused,
+    absences,
+    maxUnexcused,
+    minAttended,
+    maxAbsences,
+    remaining,
+    status,
+  };
 }
