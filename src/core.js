@@ -105,10 +105,13 @@ export function summarize(sessions, marks = {}) {
   const total = sessions.length;
 
   let unexcused = 0;
+  let excused = 0;
   for (const s of sessions) {
     if (marks[s.key] === 'absent') unexcused++;
+    else if (marks[s.key] === 'excused') excused++;
   }
-  const absences = unexcused;
+  // excused absences still count against the attendance rule
+  const absences = unexcused + excused;
 
   const maxUnexcused = Math.floor((total * limit.num) / limit.den);
   const minAttended = Math.ceil((total * minAttendance.num) / minAttendance.den);
@@ -121,5 +124,5 @@ export function summarize(sessions, marks = {}) {
   else if (remaining === 0) status = 'limit';
   else if (remaining <= 2) status = 'warning';
 
-  return { total, unexcused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
+  return { total, unexcused, excused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
 }

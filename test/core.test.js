@@ -208,6 +208,7 @@ test('summarize with no sessions', () => {
   assert.deepEqual(summarize([]), {
     total: 0,
     unexcused: 0,
+    excused: 0,
     absences: 0,
     maxUnexcused: 0,
     minAttended: 0,
@@ -227,4 +228,31 @@ test('status follows the remaining absences', () => {
   assert.equal(status(9), 'limit');
   assert.equal(status(10), 'dn');
   assert.equal(status(20), 'dn');
+});
+
+test('excused absences only count for attendance', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, absent(sessions, 14, 'excused'));
+  assert.equal(s.excused, 14);
+  assert.equal(s.unexcused, 0);
+  assert.equal(s.absences, 14);
+  assert.equal(s.remaining, 1);
+  assert.equal(s.status, 'warning');
+
+  assert.equal(summarize(sessions, absent(sessions, 15, 'excused')).status, 'limit');
+  assert.equal(summarize(sessions, absent(sessions, 16, 'excused')).status, 'dn');
+});
+
+test('unexcused and excused absences together', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const marks = { ...absent(sessions.slice(0, 10), 10, 'excused'), ...absent(sessions.slice(10), 4) };
+  const s = summarize(sessions, marks);
+  assert.equal(s.unexcused, 4);
+  assert.equal(s.excused, 10);
+  // the 20% rule would allow 5 more, attendance only 1
+  assert.equal(s.remaining, 1);
+
+  const more = summarize(sessions, { ...marks, ...absent(sessions.slice(14), 2) });
+  assert.equal(more.absences, 16);
+  assert.equal(more.status, 'dn');
 });
