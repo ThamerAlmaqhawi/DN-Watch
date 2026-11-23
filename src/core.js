@@ -102,13 +102,20 @@ export const DEFAULT_RULES = { limit: '20%', minAttendance: '2/3' };
 export function summarize(sessions, marks = {}) {
   const limit = parseRatio(DEFAULT_RULES.limit);
   const minAttendance = parseRatio(DEFAULT_RULES.minAttendance);
-  const total = sessions.length;
 
+  let total = 0;
   let unexcused = 0;
   let excused = 0;
+  let cancelled = 0;
   for (const s of sessions) {
-    if (marks[s.key] === 'absent') unexcused++;
-    else if (marks[s.key] === 'excused') excused++;
+    const mark = marks[s.key];
+    if (mark === 'cancelled') {
+      cancelled++;
+      continue;
+    }
+    total++;
+    if (mark === 'absent') unexcused++;
+    else if (mark === 'excused') excused++;
   }
   // excused absences still count against the attendance rule
   const absences = unexcused + excused;
@@ -124,5 +131,5 @@ export function summarize(sessions, marks = {}) {
   else if (remaining === 0) status = 'limit';
   else if (remaining <= 2) status = 'warning';
 
-  return { total, unexcused, excused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
+  return { total, cancelled, unexcused, excused, absences, maxUnexcused, minAttended, maxAbsences, remaining, status };
 }

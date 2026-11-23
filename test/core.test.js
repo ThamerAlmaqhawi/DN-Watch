@@ -207,6 +207,7 @@ test('limits are rounded to whole sessions', () => {
 test('summarize with no sessions', () => {
   assert.deepEqual(summarize([]), {
     total: 0,
+    cancelled: 0,
     unexcused: 0,
     excused: 0,
     absences: 0,
@@ -255,4 +256,29 @@ test('unexcused and excused absences together', () => {
   const more = summarize(sessions, { ...marks, ...absent(sessions.slice(14), 2) });
   assert.equal(more.absences, 16);
   assert.equal(more.status, 'dn');
+});
+
+test('cancelled sessions are left out of the total', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, absent(sessions, 5, 'cancelled'));
+  assert.equal(s.total, 40);
+  assert.equal(s.cancelled, 5);
+  assert.equal(s.maxUnexcused, 8);
+  assert.equal(s.minAttended, 27);
+  assert.equal(s.maxAbsences, 13);
+  assert.equal(s.remaining, 8);
+});
+
+test('cancelling sessions can lower the limit', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const marks = { ...absent(sessions, 9), ...absent(sessions.slice(40), 5, 'cancelled') };
+  assert.equal(summarize(sessions, absent(sessions, 9)).status, 'limit');
+  assert.equal(summarize(sessions, marks).status, 'dn');
+});
+
+test('all sessions cancelled', () => {
+  const sessions = sessionsFor({ start: '2026-08-30', end: '2026-09-03' }, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, absent(sessions, 3, 'cancelled'));
+  assert.equal(s.total, 0);
+  assert.equal(s.status, 'empty');
 });
