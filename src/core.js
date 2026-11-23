@@ -99,9 +99,13 @@ export function formatRatio({ num, den }) {
 
 export const DEFAULT_RULES = { limit: '20%', minAttendance: '2/3' };
 
-export function summarize(sessions, marks = {}) {
-  const limit = parseRatio(DEFAULT_RULES.limit);
-  const minAttendance = parseRatio(DEFAULT_RULES.minAttendance);
+function ratioOr(text, fallback) {
+  return parseRatio(text) ?? parseRatio(fallback);
+}
+
+export function summarize(sessions, marks = {}, rules = {}) {
+  const limit = ratioOr(rules?.limit, DEFAULT_RULES.limit);
+  const minAttendance = ratioOr(rules?.minAttendance, DEFAULT_RULES.minAttendance);
 
   let total = 0;
   let unexcused = 0;

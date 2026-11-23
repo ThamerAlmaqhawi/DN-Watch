@@ -282,3 +282,39 @@ test('all sessions cancelled', () => {
   assert.equal(s.total, 0);
   assert.equal(s.status, 'empty');
 });
+
+test('custom rules change the limits', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, {}, { limit: '10%', minAttendance: '3/4' });
+  assert.equal(s.maxUnexcused, 4);
+  assert.equal(s.minAttended, 34);
+  assert.equal(s.maxAbsences, 11);
+  assert.equal(s.remaining, 4);
+  assert.equal(summarize(sessions, absent(sessions, 5), { limit: '10%' }).status, 'dn');
+});
+
+test('rules can be given one at a time', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, {}, { limit: '25' });
+  assert.equal(s.maxUnexcused, 11);
+  assert.equal(s.maxAbsences, 15);
+  assert.equal(s.remaining, 11);
+});
+
+test('bad rules fall back to the defaults', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  for (const rules of [{ limit: 'abc', minAttendance: '3/2' }, { limit: '', minAttendance: '1/0' }, null, undefined]) {
+    const s = summarize(sessions, {}, rules);
+    assert.equal(s.maxUnexcused, 9, JSON.stringify(rules));
+    assert.equal(s.maxAbsences, 15, JSON.stringify(rules));
+  }
+});
+
+test('a zero limit allows no unexcused absences', () => {
+  const sessions = sessionsFor(term, { lectureDays: ['U', 'T', 'R'] });
+  const s = summarize(sessions, absent(sessions, 3, 'excused'), { limit: '0' });
+  assert.equal(s.maxUnexcused, 0);
+  assert.equal(s.remaining, 0);
+  assert.equal(s.status, 'limit');
+  assert.equal(summarize(sessions, absent(sessions, 1), { limit: '0%' }).status, 'dn');
+});
