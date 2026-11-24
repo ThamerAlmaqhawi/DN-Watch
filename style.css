@@ -34,6 +34,11 @@ h2 {
   margin: 0 0 8px;
 }
 
+h3 {
+  font-size: 1rem;
+  margin: 16px 0 6px;
+}
+
 section {
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -60,10 +65,38 @@ label {
   color: var(--muted);
 }
 
-input {
+input,
+button {
   font: inherit;
   color: var(--text);
   padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+
+button {
+  background: #f4f4f4;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.list button {
+  padding: 0 6px;
+  font-size: 0.85rem;
 }
