@@ -9,6 +9,7 @@ import {
   sessionsFor,
   summarize,
   validateTerm,
+  nextMark,
 } from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
@@ -393,4 +394,17 @@ test('validateTerm checks breaks', () => {
     'Break 3 has an invalid end date.',
     'Break 4 is outside the term.',
   ]);
+});
+
+test('nextMark cycles through the marks', () => {
+  assert.equal(nextMark(undefined), 'absent');
+  assert.equal(nextMark(null), 'absent');
+  assert.equal(nextMark('absent'), 'excused');
+  assert.equal(nextMark('excused'), 'cancelled');
+  assert.equal(nextMark('cancelled'), null);
+});
+
+test('nextMark starts over on an unknown mark', () => {
+  assert.equal(nextMark('late'), 'absent');
+  assert.equal(nextMark(''), 'absent');
 });

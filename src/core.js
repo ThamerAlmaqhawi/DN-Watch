@@ -124,6 +124,13 @@ export function formatRatio({ num, den }) {
 
 export const DEFAULT_RULES = { limit: '20%', minAttendance: '2/3' };
 
+export const MARKS = ['absent', 'excused', 'cancelled'];
+
+// no mark -> absent -> excused -> cancelled -> no mark (null)
+export function nextMark(mark) {
+  return MARKS[MARKS.indexOf(mark) + 1] ?? null;
+}
+
 function ratioOr(text, fallback) {
   return parseRatio(text) ?? parseRatio(fallback);
 }
