@@ -100,3 +100,19 @@ button:hover {
   padding: 0 6px;
   font-size: 0.85rem;
 }
+
+details {
+  margin-top: 16px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 6px 0 0;
+}

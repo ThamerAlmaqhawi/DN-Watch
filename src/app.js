@@ -1,9 +1,11 @@
-import { parseISO } from './core.js';
+import { DEFAULT_RULES, parseISO } from './core.js';
 import { load, save } from './store.js';
 
 let state = load();
 
 const $ = (id) => document.getElementById(id);
+
+const RULE_INPUTS = { limit: 'rule-limit', minAttendance: 'rule-min' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -40,9 +42,16 @@ function renderBreaks() {
   $('break-list').replaceChildren(...items);
 }
 
+function renderRules() {
+  for (const [name, id] of Object.entries(RULE_INPUTS)) {
+    $(id).value = state.rules[name];
+  }
+}
+
 function render() {
   renderTerm();
   renderBreaks();
+  renderRules();
 }
 
 $('term-start').addEventListener('change', (e) => {
@@ -71,5 +80,12 @@ $('break-list').addEventListener('click', (e) => {
   state.term.breaks.splice(Number(index), 1);
   update();
 });
+
+for (const [name, id] of Object.entries(RULE_INPUTS)) {
+  $(id).addEventListener('change', (e) => {
+    state.rules[name] = e.target.value.trim() || DEFAULT_RULES[name];
+    update();
+  });
+}
 
 render();

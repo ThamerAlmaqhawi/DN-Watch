@@ -24,6 +24,15 @@
         <label>To <input type="date" name="to"></label>
         <button type="submit">Add break</button>
       </form>
+
+      <details id="rules">
+        <summary>Rules</summary>
+        <div class="row">
+          <label>Unexcused limit <input id="rule-limit" size="6" placeholder="20%"></label>
+          <label>Min attendance <input id="rule-min" size="6" placeholder="2/3"></label>
+        </div>
+        <p class="note">Defaults: DN above 20% unexcused absences or below 2/3 attendance.</p>
+      </details>
     </section>
 
     <section id="courses">
