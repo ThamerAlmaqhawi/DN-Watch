@@ -65,6 +65,31 @@ export function sessionsFor(term, course) {
   return sessions;
 }
 
+function checkDate(value, label, errors) {
+  if (!String(value ?? '').trim()) errors.push(`${label} is missing.`);
+  else if (!parseISO(value)) errors.push(`${label} is not a valid date.`);
+}
+
+export function validateTerm(term) {
+  const errors = [];
+  checkDate(term?.start, 'Start date', errors);
+  checkDate(term?.end, 'End date', errors);
+  const start = parseISO(term?.start);
+  const end = parseISO(term?.end);
+  if (start && end && end < start) errors.push('The term ends before it starts.');
+
+  (term?.breaks ?? []).forEach((b, i) => {
+    const name = `Break ${i + 1}`;
+    const from = parseISO(b?.from);
+    const to = b?.to ? parseISO(b.to) : from;
+    if (!from) errors.push(`${name} has no valid start date.`);
+    else if (!to) errors.push(`${name} has an invalid end date.`);
+    else if (to < from) errors.push(`${name} ends before it starts.`);
+    else if (start && end && (to < start || from > end)) errors.push(`${name} is outside the term.`);
+  });
+  return errors;
+}
+
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;

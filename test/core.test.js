@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISO, toISO, addDays, parseRatio, formatRatio, sessionsFor, summarize } from '../src/core.js';
+import {
+  parseISO,
+  toISO,
+  addDays,
+  parseRatio,
+  formatRatio,
+  sessionsFor,
+  summarize,
+  validateTerm,
+} from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
   const d = parseISO('2026-08-30');
@@ -353,4 +362,35 @@ test('without a valid today nothing is held yet', () => {
     assert.equal(s.held, 0, String(today));
     assert.equal(s.upcoming, 45, String(today));
   }
+});
+
+test('validateTerm accepts a good term', () => {
+  assert.deepEqual(validateTerm(term), []);
+  assert.deepEqual(validateTerm({ ...term, breaks: [{ from: '2026-10-04', to: '2026-10-08' }, { from: '2026-11-01' }] }), []);
+});
+
+test('validateTerm reports missing and bad dates', () => {
+  assert.deepEqual(validateTerm({}), ['Start date is missing.', 'End date is missing.']);
+  assert.deepEqual(validateTerm(undefined), ['Start date is missing.', 'End date is missing.']);
+  assert.deepEqual(validateTerm({ start: '2026-02-31', end: ' ' }), [
+    'Start date is not a valid date.',
+    'End date is missing.',
+  ]);
+  assert.deepEqual(validateTerm({ start: '2026-12-10', end: '2026-08-30' }), ['The term ends before it starts.']);
+});
+
+test('validateTerm checks breaks', () => {
+  const breaks = [
+    { from: '' },
+    { from: '2026-10-08', to: '2026-10-04' },
+    { from: '2026-10-04', to: '2026-10-32' },
+    { from: '2027-01-03', to: '2027-01-05' },
+    { from: '2026-08-20', to: '2026-08-30' },
+  ];
+  assert.deepEqual(validateTerm({ ...term, breaks }), [
+    'Break 1 has no valid start date.',
+    'Break 2 ends before it starts.',
+    'Break 3 has an invalid end date.',
+    'Break 4 is outside the term.',
+  ]);
 });
