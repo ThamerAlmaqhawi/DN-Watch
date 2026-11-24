@@ -94,3 +94,18 @@ export function save(state, storage = globalThis.localStorage) {
     return false;
   }
 }
+
+export function exportText(state) {
+  return JSON.stringify(state, null, 2) + '\n';
+}
+
+export function importText(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('The file is not valid JSON.');
+  }
+  if (!isObject(data)) throw new Error('The file does not contain DN Watch data.');
+  return normalize(data);
+}

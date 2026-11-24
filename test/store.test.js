@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyState, normalize, load, save } from '../src/store.js';
+import { emptyState, normalize, load, save, exportText, importText } from '../src/store.js';
 
 function fakeStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -130,4 +130,32 @@ test('load ignores broken data and save reports failures', () => {
   };
   assert.deepEqual(load(blocked), emptyState());
   assert.equal(save(emptyState(), blocked), false);
+});
+
+test('export and import round trip', () => {
+  const state = normalize({
+    term: { start: '2026-08-30', end: '2026-12-10', breaks: [{ from: '2026-10-04', to: '2026-10-08' }] },
+    rules: { limit: '25%', minAttendance: '3/4' },
+    courses: [
+      { code: 'ICS104', lectureDays: ['U', 'T'], labDays: ['W'], labStart: '2026-09-09', marks: { '2026-09-01:lecture': 'excused' } },
+    ],
+  });
+  const text = exportText(state);
+  assert.equal(typeof text, 'string');
+  assert.deepEqual(importText(text), state);
+});
+
+test('importText cleans what it reads', () => {
+  const state = importText('{"term":{"start":"2026-08-30","end":"nope"},"courses":[{"code":" ee200 ","lectureDays":["M","Z"]}]}');
+  assert.equal(state.term.end, '');
+  assert.equal(state.courses[0].code, 'ee200');
+  assert.deepEqual(state.courses[0].lectureDays, ['M']);
+});
+
+test('importText throws on invalid input', () => {
+  assert.throws(() => importText('{"term":'), /not valid JSON/);
+  assert.throws(() => importText(''), /not valid JSON/);
+  assert.throws(() => importText('[1, 2]'), /DN Watch data/);
+  assert.throws(() => importText('"text"'), /DN Watch data/);
+  assert.throws(() => importText('null'), /DN Watch data/);
 });
