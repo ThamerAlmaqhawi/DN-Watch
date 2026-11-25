@@ -31,6 +31,15 @@ const STATUS_LABELS = {
   empty: 'No sessions',
 };
 
+function escapeHTML(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function shortDate(iso) {
   const d = parseISO(iso);
   return d ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}` : iso;
@@ -114,7 +123,7 @@ function courseCard(course, index, today) {
   );
   return `
     <div class="course">
-      <h3>${course.code} <span class="status">${STATUS_LABELS[s.status]}</span></h3>
+      <h3>${escapeHTML(course.code)} <span class="status">${STATUS_LABELS[s.status]}</span></h3>
       <p>Absences left: <b>${s.remaining}</b></p>
       <p class="stats">
         <span>Unexcused ${s.unexcused}/${s.maxUnexcused}</span>
