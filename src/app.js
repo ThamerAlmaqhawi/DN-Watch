@@ -85,19 +85,25 @@ function renderErrors() {
   $('term-errors').hidden = errors.length === 0;
 }
 
-function sessionButton(session, mark, index) {
+function sessionButton(session, mark, index, today) {
   let label = shortDate(session.date);
   if (session.kind === 'lab') label += ' lab';
   if (mark) label += ` ${MARK_LETTERS[mark]}`;
+  const classes = ['session'];
+  if (mark) classes.push(mark);
+  if (session.date < today) classes.push('past');
+  if (session.date === today) classes.push('today');
   const title = `${session.date} ${session.kind}${mark ? `: ${mark}` : ''}`;
-  return `<button type="button" class="session ${mark ?? ''}" data-course="${index}"
+  return `<button type="button" class="${classes.join(' ')}" data-course="${index}"
     data-key="${session.key}" title="${title}">${label}</button>`;
 }
 
 function courseCard(course, index, today) {
   const sessions = sessionsFor(state.term, course);
   const s = summarize(sessions, course.marks, state.rules, today);
-  const buttons = sessions.map((session) => sessionButton(session, course.marks[session.key], index));
+  const buttons = sessions.map((session) =>
+    sessionButton(session, course.marks[session.key], index, today),
+  );
   return `
     <div class="course">
       <h3>${course.code}</h3>

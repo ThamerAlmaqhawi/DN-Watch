@@ -139,6 +139,15 @@ label.check {
   margin-top: 6px;
 }
 
+.session.past {
+  color: var(--muted);
+}
+
+.session.today {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
 details {
   margin-top: 16px;
 }
