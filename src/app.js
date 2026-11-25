@@ -109,4 +109,21 @@ for (const rule of RULES) {
   });
 }
 
+$('course-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const code = data.get('code').trim();
+  if (!code) return;
+  state.courses.push({
+    code,
+    lectureDays: data.getAll('lecture'),
+    labDays: data.getAll('lab'),
+    labStart: data.get('labStart'),
+    marks: {},
+  });
+  form.reset();
+  update();
+});
+
 render();

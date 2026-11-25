@@ -39,6 +39,31 @@
 
     <section id="courses">
       <h2>Courses</h2>
+
+      <form id="course-form">
+        <h3>Add course</h3>
+        <div class="row">
+          <label>Code <input name="code" size="10" placeholder="MATH 101" required></label>
+          <label>Labs start <input type="date" name="labStart"></label>
+        </div>
+        <fieldset>
+          <legend>Lectures</legend>
+          <label class="check"><input type="checkbox" name="lecture" value="U"> Sun</label>
+          <label class="check"><input type="checkbox" name="lecture" value="M"> Mon</label>
+          <label class="check"><input type="checkbox" name="lecture" value="T"> Tue</label>
+          <label class="check"><input type="checkbox" name="lecture" value="W"> Wed</label>
+          <label class="check"><input type="checkbox" name="lecture" value="R"> Thu</label>
+        </fieldset>
+        <fieldset>
+          <legend>Labs</legend>
+          <label class="check"><input type="checkbox" name="lab" value="U"> Sun</label>
+          <label class="check"><input type="checkbox" name="lab" value="M"> Mon</label>
+          <label class="check"><input type="checkbox" name="lab" value="T"> Tue</label>
+          <label class="check"><input type="checkbox" name="lab" value="W"> Wed</label>
+          <label class="check"><input type="checkbox" name="lab" value="R"> Thu</label>
+        </fieldset>
+        <button type="submit">Add course</button>
+      </form>
     </section>
 
     <section id="trip">
