@@ -1,11 +1,14 @@
-import { DEFAULT_RULES, parseISO } from './core.js';
+import { DEFAULT_RULES, parseISO, parseRatio, validateTerm } from './core.js';
 import { load, save } from './store.js';
 
 let state = load();
 
 const $ = (id) => document.getElementById(id);
 
-const RULE_INPUTS = { limit: 'rule-limit', minAttendance: 'rule-min' };
+const RULES = [
+  { name: 'limit', id: 'rule-limit', label: 'Unexcused limit' },
+  { name: 'minAttendance', id: 'rule-min', label: 'Min attendance' },
+];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -43,15 +46,33 @@ function renderBreaks() {
 }
 
 function renderRules() {
-  for (const [name, id] of Object.entries(RULE_INPUTS)) {
-    $(id).value = state.rules[name];
+  for (const rule of RULES) {
+    $(rule.id).value = state.rules[rule.name];
   }
+}
+
+function ruleErrors() {
+  return RULES.filter((rule) => !parseRatio(state.rules[rule.name])).map(
+    (rule) => `${rule.label} "${state.rules[rule.name]}" is not valid, using ${DEFAULT_RULES[rule.name]}.`,
+  );
+}
+
+function renderErrors() {
+  const errors = [...validateTerm(state.term), ...ruleErrors()];
+  const items = errors.map((text) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  });
+  $('term-errors').replaceChildren(...items);
+  $('term-errors').hidden = errors.length === 0;
 }
 
 function render() {
   renderTerm();
   renderBreaks();
   renderRules();
+  renderErrors();
 }
 
 $('term-start').addEventListener('change', (e) => {
@@ -81,9 +102,9 @@ $('break-list').addEventListener('click', (e) => {
   update();
 });
 
-for (const [name, id] of Object.entries(RULE_INPUTS)) {
-  $(id).addEventListener('change', (e) => {
-    state.rules[name] = e.target.value.trim() || DEFAULT_RULES[name];
+for (const rule of RULES) {
+  $(rule.id).addEventListener('change', (e) => {
+    state.rules[rule.name] = e.target.value.trim() || DEFAULT_RULES[rule.name];
     update();
   });
 }

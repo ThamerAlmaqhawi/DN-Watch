@@ -116,3 +116,10 @@ summary {
   font-size: 0.85rem;
   margin: 6px 0 0;
 }
+
+.errors {
+  color: #a32020;
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
