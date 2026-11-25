@@ -132,6 +132,13 @@ label.check {
   color: var(--muted);
 }
 
+.sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
 details {
   margin-top: 16px;
 }

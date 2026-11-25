@@ -1,5 +1,6 @@
 import {
   DEFAULT_RULES,
+  nextMark,
   parseISO,
   parseRatio,
   sessionsFor,
@@ -19,6 +20,8 @@ const RULES = [
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const MARK_LETTERS = { absent: 'A', excused: 'E', cancelled: 'C' };
 
 function shortDate(iso) {
   const d = parseISO(iso);
@@ -82,8 +85,19 @@ function renderErrors() {
   $('term-errors').hidden = errors.length === 0;
 }
 
-function courseCard(course, today) {
-  const s = summarize(sessionsFor(state.term, course), course.marks, state.rules, today);
+function sessionButton(session, mark, index) {
+  let label = shortDate(session.date);
+  if (session.kind === 'lab') label += ' lab';
+  if (mark) label += ` ${MARK_LETTERS[mark]}`;
+  const title = `${session.date} ${session.kind}${mark ? `: ${mark}` : ''}`;
+  return `<button type="button" class="session ${mark ?? ''}" data-course="${index}"
+    data-key="${session.key}" title="${title}">${label}</button>`;
+}
+
+function courseCard(course, index, today) {
+  const sessions = sessionsFor(state.term, course);
+  const s = summarize(sessions, course.marks, state.rules, today);
+  const buttons = sessions.map((session) => sessionButton(session, course.marks[session.key], index));
   return `
     <div class="course">
       <h3>${course.code}</h3>
@@ -93,12 +107,13 @@ function courseCard(course, today) {
         <span>All absences ${s.absences}/${s.maxAbsences}</span>
         <span>Held ${s.held}/${s.total}</span>
       </p>
+      <div class="sessions">${buttons.join('')}</div>
     </div>`;
 }
 
 function renderCourses() {
   const today = todayISO();
-  $('course-list').innerHTML = state.courses.map((c) => courseCard(c, today)).join('');
+  $('course-list').innerHTML = state.courses.map((c, i) => courseCard(c, i, today)).join('');
 }
 
 function render() {
@@ -157,6 +172,17 @@ $('course-form').addEventListener('submit', (e) => {
     marks: {},
   });
   form.reset();
+  update();
+});
+
+$('course-list').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-key]');
+  if (!button) return;
+  const course = state.courses[Number(button.dataset.course)];
+  const key = button.dataset.key;
+  const mark = nextMark(course.marks[key]);
+  if (mark) course.marks[key] = mark;
+  else delete course.marks[key];
   update();
 });
 
