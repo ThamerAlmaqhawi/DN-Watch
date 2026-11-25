@@ -115,6 +115,23 @@ label.check {
   color: var(--text);
 }
 
+.course {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.course h3,
+.course p {
+  margin: 0 0 4px;
+}
+
+.stats span {
+  margin-right: 12px;
+  color: var(--muted);
+}
+
 details {
   margin-top: 16px;
 }

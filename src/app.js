@@ -1,4 +1,12 @@
-import { DEFAULT_RULES, parseISO, parseRatio, validateTerm } from './core.js';
+import {
+  DEFAULT_RULES,
+  parseISO,
+  parseRatio,
+  sessionsFor,
+  summarize,
+  toISO,
+  validateTerm,
+} from './core.js';
 import { load, save } from './store.js';
 
 let state = load();
@@ -20,6 +28,12 @@ function shortDate(iso) {
 function breakText(b) {
   if (!b.to || b.to === b.from) return shortDate(b.from);
   return `${shortDate(b.from)} - ${shortDate(b.to)}`;
+}
+
+// local date, so "today" matches the student's calendar
+function todayISO() {
+  const now = new Date();
+  return toISO(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
 }
 
 function update() {
@@ -68,11 +82,31 @@ function renderErrors() {
   $('term-errors').hidden = errors.length === 0;
 }
 
+function courseCard(course, today) {
+  const s = summarize(sessionsFor(state.term, course), course.marks, state.rules, today);
+  return `
+    <div class="course">
+      <h3>${course.code}</h3>
+      <p>Absences left: <b>${s.remaining}</b></p>
+      <p class="stats">
+        <span>Unexcused ${s.unexcused}/${s.maxUnexcused}</span>
+        <span>All absences ${s.absences}/${s.maxAbsences}</span>
+        <span>Held ${s.held}/${s.total}</span>
+      </p>
+    </div>`;
+}
+
+function renderCourses() {
+  const today = todayISO();
+  $('course-list').innerHTML = state.courses.map((c) => courseCard(c, today)).join('');
+}
+
 function render() {
   renderTerm();
   renderBreaks();
   renderRules();
   renderErrors();
+  renderCourses();
 }
 
 $('term-start').addEventListener('change', (e) => {
