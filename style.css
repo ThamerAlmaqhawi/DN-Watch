@@ -127,6 +127,12 @@ label.check {
   margin: 0 0 4px;
 }
 
+.status {
+  font-size: 0.85rem;
+  font-weight: normal;
+  margin-left: 6px;
+}
+
 .stats span {
   margin-right: 12px;
   color: var(--muted);

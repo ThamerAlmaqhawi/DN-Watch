@@ -23,6 +23,14 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 const MARK_LETTERS = { absent: 'A', excused: 'E', cancelled: 'C' };
 
+const STATUS_LABELS = {
+  ok: 'Safe',
+  warning: 'Careful',
+  limit: 'No more absences',
+  dn: 'Over the limit (DN)',
+  empty: 'No sessions',
+};
+
 function shortDate(iso) {
   const d = parseISO(iso);
   return d ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}` : iso;
@@ -106,7 +114,7 @@ function courseCard(course, index, today) {
   );
   return `
     <div class="course">
-      <h3>${course.code}</h3>
+      <h3>${course.code} <span class="status">${STATUS_LABELS[s.status]}</span></h3>
       <p>Absences left: <b>${s.remaining}</b></p>
       <p class="stats">
         <span>Unexcused ${s.unexcused}/${s.maxUnexcused}</span>
