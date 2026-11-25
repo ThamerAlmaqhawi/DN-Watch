@@ -186,8 +186,15 @@ $('course-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
   const data = new FormData(form);
-  const code = data.get('code').trim();
+  const code = data.get('code').trim().replace(/\s+/g, ' ').toUpperCase();
+  const error = $('course-error');
   if (!code) return;
+  if (state.courses.some((c) => c.code.toUpperCase() === code)) {
+    error.textContent = `${code} is already in the list.`;
+    error.hidden = false;
+    return;
+  }
+  error.hidden = true;
   state.courses.push({
     code,
     lectureDays: data.getAll('lecture'),

@@ -181,3 +181,8 @@ summary {
   margin: 12px 0 0;
   padding-left: 18px;
 }
+
+p.errors {
+  margin: 0 0 8px;
+  padding: 0;
+}
