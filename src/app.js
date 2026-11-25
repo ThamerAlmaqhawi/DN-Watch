@@ -122,6 +122,7 @@ function courseCard(course, index, today) {
         <span>Held ${s.held}/${s.total}</span>
       </p>
       <div class="sessions">${buttons.join('')}</div>
+      <button type="button" class="remove" data-remove="${index}">Remove course</button>
     </div>`;
 }
 
@@ -190,6 +191,16 @@ $('course-form').addEventListener('submit', (e) => {
 });
 
 $('course-list').addEventListener('click', (e) => {
+  const remove = e.target.closest('button[data-remove]');
+  if (remove) {
+    const index = Number(remove.dataset.remove);
+    if (confirm(`Remove ${state.courses[index].code} and its marks?`)) {
+      state.courses.splice(index, 1);
+      update();
+    }
+    return;
+  }
+
   const button = e.target.closest('button[data-key]');
   if (!button) return;
   const course = state.courses[Number(button.dataset.course)];

@@ -145,6 +145,11 @@ label.check {
   margin-top: 6px;
 }
 
+.course .remove {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
 .session.past {
   color: var(--muted);
 }
