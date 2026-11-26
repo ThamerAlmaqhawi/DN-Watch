@@ -9,7 +9,7 @@ import {
   toISO,
   validateTerm,
 } from './core.js';
-import { load, save } from './store.js';
+import { exportText, load, save } from './store.js';
 
 let state = load();
 // the trip is only a what-if, so it is not saved
@@ -261,5 +261,15 @@ $('trip-form').addEventListener('change', (e) => {
 });
 
 $('trip-form').addEventListener('submit', (e) => e.preventDefault());
+
+$('export').addEventListener('click', () => {
+  const blob = new Blob([exportText(state)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'dn-watch.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 render();
