@@ -10,6 +10,7 @@ import {
   summarize,
   validateTerm,
   nextMark,
+  planTrip,
 } from '../src/core.js';
 
 test('parseISO reads valid dates as UTC midnight', () => {
@@ -407,4 +408,77 @@ test('nextMark cycles through the marks', () => {
 test('nextMark starts over on an unknown mark', () => {
   assert.equal(nextMark('late'), 'absent');
   assert.equal(nextMark(''), 'absent');
+});
+
+const courses = [
+  { code: 'MATH 101', lectureDays: ['U', 'T', 'R'], marks: {} },
+  { code: 'PHYS 101', lectureDays: ['M', 'W'], labDays: ['T'], marks: {} },
+];
+
+test('planTrip counts the sessions in the trip as missed', () => {
+  const rows = planTrip(term, courses, { from: '2026-08-30', to: '2026-09-03' });
+  assert.deepEqual(rows.map((r) => [r.code, r.missed]), [
+    ['MATH 101', 3],
+    ['PHYS 101', 3],
+  ]);
+  assert.equal(rows[0].before.remaining, 9);
+  assert.equal(rows[0].after.remaining, 6);
+  assert.equal(rows[0].after.unexcused, 3);
+});
+
+test('planTrip only counts unmarked sessions', () => {
+  const marked = [
+    {
+      code: 'MATH 101',
+      lectureDays: ['U', 'T', 'R'],
+      marks: { '2026-08-30:lecture': 'absent', '2026-09-01:lecture': 'excused', '2026-09-03:lecture': 'cancelled' },
+    },
+  ];
+  const [row] = planTrip(term, marked, { from: '2026-08-30', to: '2026-09-06' });
+  assert.equal(row.missed, 1);
+  assert.equal(row.before.unexcused, 1);
+  assert.equal(row.after.unexcused, 2);
+  assert.equal(row.after.excused, 1);
+  assert.equal(row.after.total, 44);
+});
+
+test('planTrip includes both ends of the range', () => {
+  const [row] = planTrip(term, courses, { from: '2026-09-01', to: '2026-09-01' });
+  assert.equal(row.missed, 1);
+  assert.equal(planTrip(term, courses, { from: '2026-09-04', to: '2026-09-05' })[0].missed, 0);
+});
+
+test('planTrip shows when a trip leads to a DN', () => {
+  const sessions = sessionsFor(term, courses[0]);
+  const marks = absent(sessions, 8);
+  const [row] = planTrip(term, [{ ...courses[0], marks }], { from: '2026-12-01', to: '2026-12-10' });
+  assert.equal(row.missed, 5);
+  assert.equal(row.before.status, 'warning');
+  assert.equal(row.after.status, 'dn');
+  assert.equal(row.after.remaining, 0);
+});
+
+test('planTrip uses the rules', () => {
+  const [row] = planTrip(term, courses, { from: '2026-08-30', to: '2026-09-03' }, { limit: '10%' });
+  assert.equal(row.before.remaining, 4);
+  assert.equal(row.after.remaining, 1);
+});
+
+test('planTrip returns nothing for a reversed or bad range', () => {
+  assert.deepEqual(planTrip(term, courses, { from: '2026-09-03', to: '2026-08-30' }), []);
+  assert.deepEqual(planTrip(term, courses, { from: '2026-09-03', to: '' }), []);
+  assert.deepEqual(planTrip(term, courses, { from: '2026-02-31', to: '2026-03-02' }), []);
+  assert.deepEqual(planTrip(term, courses, undefined), []);
+});
+
+test('planTrip outside the term misses nothing', () => {
+  const rows = planTrip(term, courses, { from: '2027-01-01', to: '2027-01-10' });
+  assert.deepEqual(rows.map((r) => r.missed), [0, 0]);
+  assert.deepEqual(rows[0].after, rows[0].before);
+});
+
+test('planTrip does not change the saved marks', () => {
+  const course = { code: 'MATH 101', lectureDays: ['U', 'T', 'R'], marks: { '2026-08-30:lecture': 'excused' } };
+  planTrip(term, [course], { from: '2026-08-30', to: '2026-09-10' });
+  assert.deepEqual(course.marks, { '2026-08-30:lecture': 'excused' });
 });
