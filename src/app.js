@@ -13,7 +13,7 @@ import { load, save } from './store.js';
 
 let state = load();
 // the trip is only a what-if, so it is not saved
-const trip = { from: '', to: '' };
+const trip = { from: '', to: '', excused: false };
 
 const $ = (id) => document.getElementById(id);
 
@@ -155,7 +155,7 @@ function tripRow(row) {
 
 function renderTrip() {
   // leaving "to" empty means a one-day trip
-  const range = { from: trip.from, to: trip.to || trip.from };
+  const range = { ...trip, to: trip.to || trip.from };
   const reversed = range.from && range.to < range.from;
   const rows = planTrip(state.term, state.courses, range, state.rules);
   $('trip-error').textContent = reversed ? 'The trip ends before it starts.' : '';
@@ -256,6 +256,7 @@ $('trip-form').addEventListener('change', (e) => {
   const form = e.currentTarget;
   trip.from = form.from.value;
   trip.to = form.to.value;
+  trip.excused = form.excused.checked;
   renderTrip();
 });
 

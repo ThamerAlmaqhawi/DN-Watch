@@ -194,6 +194,7 @@ export function planTrip(term, courses, trip, rules = {}) {
   if (!from || !to || to < from) return [];
   const first = toISO(from);
   const last = toISO(to);
+  const mark = trip.excused ? 'excused' : 'absent';
 
   return (courses ?? []).map((course) => {
     const sessions = sessionsFor(term, course);
@@ -202,7 +203,7 @@ export function planTrip(term, courses, trip, rules = {}) {
     let missed = 0;
     for (const s of sessions) {
       if (s.date < first || s.date > last || marks[s.key]) continue;
-      after[s.key] = 'absent';
+      after[s.key] = mark;
       missed++;
     }
     return {

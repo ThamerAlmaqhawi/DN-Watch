@@ -458,6 +458,25 @@ test('planTrip shows when a trip leads to a DN', () => {
   assert.equal(row.after.remaining, 0);
 });
 
+test('planTrip can count the trip as excused', () => {
+  const [row] = planTrip(term, courses, { from: '2026-08-30', to: '2026-09-03', excused: true });
+  assert.equal(row.missed, 3);
+  assert.equal(row.after.unexcused, 0);
+  assert.equal(row.after.excused, 3);
+  assert.equal(row.after.remaining, 9);
+});
+
+test('an excused trip only counts for attendance', () => {
+  const marks = absent(sessionsFor(term, courses[0]), 8);
+  const course = { ...courses[0], marks };
+  const range = { from: '2026-12-01', to: '2026-12-10' };
+  assert.equal(planTrip(term, [course], range)[0].after.status, 'dn');
+  const [row] = planTrip(term, [course], { ...range, excused: true });
+  assert.equal(row.after.absences, 13);
+  assert.equal(row.after.remaining, 1);
+  assert.equal(row.after.status, 'warning');
+});
+
 test('planTrip uses the rules', () => {
   const [row] = planTrip(term, courses, { from: '2026-08-30', to: '2026-09-03' }, { limit: '10%' });
   assert.equal(row.before.remaining, 4);
