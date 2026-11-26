@@ -3,6 +3,7 @@ import {
   nextMark,
   parseISO,
   parseRatio,
+  planTrip,
   sessionsFor,
   summarize,
   toISO,
@@ -11,6 +12,8 @@ import {
 import { load, save } from './store.js';
 
 let state = load();
+// the trip is only a what-if, so it is not saved
+const trip = { from: '', to: '' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -140,12 +143,34 @@ function renderCourses() {
   $('course-list').innerHTML = state.courses.map((c, i) => courseCard(c, i, today)).join('');
 }
 
+function tripRow(row) {
+  return `<tr>
+    <td>${escapeHTML(row.code)}</td>
+    <td>${row.missed}</td>
+    <td>${row.before.remaining}</td>
+    <td>${row.after.remaining}</td>
+    <td>${STATUS_LABELS[row.after.status]}</td>
+  </tr>`;
+}
+
+function renderTrip() {
+  // leaving "to" empty means a one-day trip
+  const range = { from: trip.from, to: trip.to || trip.from };
+  const reversed = range.from && range.to < range.from;
+  const rows = planTrip(state.term, state.courses, range, state.rules);
+  $('trip-error').textContent = reversed ? 'The trip ends before it starts.' : '';
+  $('trip-error').hidden = !reversed;
+  $('trip-table').tBodies[0].innerHTML = rows.map(tripRow).join('');
+  $('trip-table').hidden = rows.length === 0;
+}
+
 function render() {
   renderTerm();
   renderBreaks();
   renderRules();
   renderErrors();
   renderCourses();
+  renderTrip();
 }
 
 $('term-start').addEventListener('change', (e) => {
@@ -226,5 +251,14 @@ $('course-list').addEventListener('click', (e) => {
   else delete course.marks[key];
   update();
 });
+
+$('trip-form').addEventListener('change', (e) => {
+  const form = e.currentTarget;
+  trip.from = form.from.value;
+  trip.to = form.to.value;
+  renderTrip();
+});
+
+$('trip-form').addEventListener('submit', (e) => e.preventDefault());
 
 render();

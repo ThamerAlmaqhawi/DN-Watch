@@ -71,6 +71,17 @@
 
     <section id="trip">
       <h2>Trip</h2>
+      <form id="trip-form" class="row">
+        <label>From <input type="date" name="from"></label>
+        <label>To <input type="date" name="to"></label>
+      </form>
+      <p id="trip-error" class="errors" hidden></p>
+      <table id="trip-table" hidden>
+        <thead>
+          <tr><th>Course</th><th>Missed</th><th>Left now</th><th>Left after</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section id="data">

@@ -159,6 +159,23 @@ label.check {
   font-weight: 600;
 }
 
+table {
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+th {
+  background: #f4f4f4;
+}
+
 details {
   margin-top: 16px;
 }
