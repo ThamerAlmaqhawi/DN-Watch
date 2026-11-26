@@ -186,3 +186,30 @@ export function summarize(sessions, marks = {}, rules = {}, today = null) {
     status,
   };
 }
+
+// sessions in the trip that are not marked yet count as missed
+export function planTrip(term, courses, trip, rules = {}) {
+  const from = parseISO(trip?.from);
+  const to = parseISO(trip?.to);
+  if (!from || !to || to < from) return [];
+  const first = toISO(from);
+  const last = toISO(to);
+
+  return (courses ?? []).map((course) => {
+    const sessions = sessionsFor(term, course);
+    const marks = course.marks ?? {};
+    const after = { ...marks };
+    let missed = 0;
+    for (const s of sessions) {
+      if (s.date < first || s.date > last || marks[s.key]) continue;
+      after[s.key] = 'absent';
+      missed++;
+    }
+    return {
+      code: course.code,
+      missed,
+      before: summarize(sessions, marks, rules),
+      after: summarize(sessions, after, rules),
+    };
+  });
+}
