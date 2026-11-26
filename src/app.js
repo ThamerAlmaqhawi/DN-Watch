@@ -9,7 +9,7 @@ import {
   toISO,
   validateTerm,
 } from './core.js';
-import { exportText, load, save } from './store.js';
+import { exportText, importText, load, save } from './store.js';
 
 let state = load();
 // the trip is only a what-if, so it is not saved
@@ -270,6 +270,30 @@ $('export').addEventListener('click', () => {
   link.download = 'dn-watch.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+function showDataMessage(text, isError) {
+  const message = $('data-message');
+  message.textContent = text;
+  message.className = isError ? 'errors' : 'note';
+  message.hidden = false;
+}
+
+$('import').addEventListener('click', () => $('import-file').click());
+
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    state = importText(await file.text());
+  } catch (err) {
+    showDataMessage(err.message, true);
+    return;
+  }
+  update();
+  const n = state.courses.length;
+  showDataMessage(`Imported ${n} ${n === 1 ? 'course' : 'courses'}.`, false);
 });
 
 render();
