@@ -9,7 +9,7 @@ import {
   toISO,
   validateTerm,
 } from './core.js';
-import { exportText, importText, load, save } from './store.js';
+import { emptyState, exportText, importText, load, save } from './store.js';
 
 let state = load();
 // the trip is only a what-if, so it is not saved
@@ -294,6 +294,13 @@ $('import-file').addEventListener('change', async (e) => {
   update();
   const n = state.courses.length;
   showDataMessage(`Imported ${n} ${n === 1 ? 'course' : 'courses'}.`, false);
+});
+
+$('clear').addEventListener('click', () => {
+  if (!confirm('Delete the term, all courses and all marks?')) return;
+  state = emptyState();
+  update();
+  showDataMessage('All data cleared.', false);
 });
 
 render();
