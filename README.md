@@ -27,9 +27,27 @@ python3 -m http.server 8080
 
 `npm start` runs the same command. Then open http://localhost:8080.
 
+## Usage
+
+1. Enter the term start and end dates and add the breaks.
+2. Add each course with its lecture and lab days. If labs start later than the first week, set the labs start date.
+3. Click a session to mark it: A absent, E excused, C cancelled, and once more to clear it.
+4. Each course shows how many classes you can still miss. Fill in the dates under Trip to see what being away would cost.
+5. Export JSON now and then to keep a backup.
+
+For example, a course with lectures on Sun, Tue and Thu from 2026-08-30 to 2026-12-10 and no breaks has 45 sessions. You can have at most 9 unexcused absences (20% of 45) and 15 absences in total (you must attend 30, which is 2/3 of 45). A 10th unexcused absence is a DN. With 14 excused absences you have 1 left.
+
 ## GitHub Pages
 
 The page is static with no build step, so it works on GitHub Pages as it is. In the repository settings, under Pages, deploy from the `main` branch and the root folder.
+
+## Tests
+
+The logic in `src/core.js` and `src/store.js` has no DOM code and is tested with the Node test runner (Node 20 or newer):
+
+```
+npm test
+```
 
 ## License
 
