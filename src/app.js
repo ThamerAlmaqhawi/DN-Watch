@@ -138,9 +138,18 @@ function courseCard(course, index, today) {
     </div>`;
 }
 
+function emptyNote() {
+  if (!state.term.start || !state.term.end) {
+    return '<p class="note">Set the term start and end dates to see sessions.</p>';
+  }
+  if (state.courses.length === 0) return '<p class="note">No courses yet. Add one below.</p>';
+  return '';
+}
+
 function renderCourses() {
   const today = todayISO();
-  $('course-list').innerHTML = state.courses.map((c, i) => courseCard(c, i, today)).join('');
+  const cards = state.courses.map((c, i) => courseCard(c, i, today));
+  $('course-list').innerHTML = emptyNote() + cards.join('');
 }
 
 function tripRow(row) {
@@ -162,6 +171,7 @@ function renderTrip() {
   $('trip-error').hidden = !reversed;
   $('trip-table').tBodies[0].innerHTML = rows.map(tripRow).join('');
   $('trip-table').hidden = rows.length === 0;
+  $('trip-empty').hidden = state.courses.length > 0;
 }
 
 function render() {
