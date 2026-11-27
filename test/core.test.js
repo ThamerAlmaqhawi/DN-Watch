@@ -9,6 +9,7 @@ import {
   sessionsFor,
   summarize,
   validateTerm,
+  validateCourse,
   nextMark,
   planTrip,
 } from '../src/core.js';
@@ -395,6 +396,26 @@ test('validateTerm checks breaks', () => {
     'Break 3 has an invalid end date.',
     'Break 4 is outside the term.',
   ]);
+});
+
+test('validateCourse checks the labs start date', () => {
+  const lab = { lectureDays: ['M', 'W'], labDays: ['T'] };
+  assert.deepEqual(validateCourse(term, lab), []);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2026-09-08' }), []);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2026-08-30' }), []);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2026-12-10' }), []);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2026-08-29' }), [
+    'Labs start date is outside the term.',
+  ]);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2027-01-10' }), [
+    'Labs start date is outside the term.',
+  ]);
+  assert.deepEqual(validateCourse(term, { ...lab, labStart: '2026-09-31' }), ['Labs start date is not valid.']);
+});
+
+test('validateCourse ignores the labs start without labs or a term', () => {
+  assert.deepEqual(validateCourse(term, { lectureDays: ['U'], labDays: [], labStart: '2027-01-10' }), []);
+  assert.deepEqual(validateCourse({}, { labDays: ['T'], labStart: '2027-01-10' }), []);
 });
 
 test('nextMark cycles through the marks', () => {

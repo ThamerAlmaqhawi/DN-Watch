@@ -90,6 +90,18 @@ export function validateTerm(term) {
   return errors;
 }
 
+export function validateCourse(term, course) {
+  if (!course?.labStart || !course.labDays?.length) return [];
+  const labStart = parseISO(course.labStart);
+  if (!labStart) return ['Labs start date is not valid.'];
+  const start = parseISO(term?.start);
+  const end = parseISO(term?.end);
+  if (start && end && (labStart < start || labStart > end)) {
+    return ['Labs start date is outside the term.'];
+  }
+  return [];
+}
+
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;

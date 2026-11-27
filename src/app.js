@@ -7,6 +7,7 @@ import {
   sessionsFor,
   summarize,
   toISO,
+  validateCourse,
   validateTerm,
 } from './core.js';
 import { emptyState, exportText, importText, load, save } from './store.js';
@@ -124,6 +125,7 @@ function courseCard(course, index, today) {
   const buttons = sessions.map((session) =>
     sessionButton(session, course.marks[session.key], index, today),
   );
+  const warnings = validateCourse(state.term, course).map((text) => `<p class="errors">${text}</p>`);
   return `
     <div class="course ${s.status}">
       <h3>${escapeHTML(course.code)} <span class="status">${STATUS_LABELS[s.status]}</span></h3>
@@ -133,6 +135,7 @@ function courseCard(course, index, today) {
         <span>All absences ${s.absences}/${s.maxAbsences}</span>
         <span>Held ${s.held}/${s.total}</span>
       </p>
+      ${warnings.join('')}
       <div class="sessions">${buttons.join('')}</div>
       <button type="button" class="remove" data-remove="${index}">Remove course</button>
     </div>`;
