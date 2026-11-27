@@ -148,6 +148,7 @@ label.check {
 .stats span {
   margin-right: 12px;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .sessions {
@@ -236,4 +237,28 @@ summary {
 p.errors {
   margin: 0 0 8px;
   padding: 0;
+}
+
+@media (max-width: 480px) {
+  main,
+  section {
+    padding: 8px;
+  }
+
+  .sessions {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  }
+
+  label.check {
+    margin-right: 8px;
+  }
+
+  th,
+  td {
+    padding: 4px;
+  }
+
+  td:first-child {
+    white-space: nowrap;
+  }
 }
