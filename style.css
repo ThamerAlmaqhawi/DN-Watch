@@ -117,10 +117,17 @@ label.check {
 
 .course {
   border: 1px solid var(--border);
+  border-left: 4px solid var(--status, var(--border));
   border-radius: 4px;
   padding: 8px;
   margin-bottom: 8px;
 }
+
+.ok { --status: #2e7d32; }
+.warning { --status: #a66a00; }
+.limit { --status: #c0501a; }
+.dn { --status: #a32020; }
+.empty { --status: #888; }
 
 .course h3,
 .course p {
@@ -128,9 +135,14 @@ label.check {
 }
 
 .status {
+  color: var(--status);
   font-size: 0.85rem;
   font-weight: normal;
   margin-left: 6px;
+}
+
+.course.dn {
+  background: #fdf3f3;
 }
 
 .stats span {

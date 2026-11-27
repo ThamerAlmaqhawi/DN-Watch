@@ -125,7 +125,7 @@ function courseCard(course, index, today) {
     sessionButton(session, course.marks[session.key], index, today),
   );
   return `
-    <div class="course">
+    <div class="course ${s.status}">
       <h3>${escapeHTML(course.code)} <span class="status">${STATUS_LABELS[s.status]}</span></h3>
       <p>Absences left: <b>${s.remaining}</b></p>
       <p class="stats">
@@ -149,7 +149,7 @@ function tripRow(row) {
     <td>${row.missed}</td>
     <td>${row.before.remaining}</td>
     <td>${row.after.remaining}</td>
-    <td>${STATUS_LABELS[row.after.status]}</td>
+    <td class="status ${row.after.status}">${STATUS_LABELS[row.after.status]}</td>
   </tr>`;
 }
 
